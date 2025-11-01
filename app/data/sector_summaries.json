@@ -1,0 +1,38 @@
+[
+  {
+    "sector": "Financial Sector",
+    "totalInvestment": 328450.0,
+    "totalPresentValue": 386328.7,
+    "sectorGainLoss": 57878.7
+  },
+  {
+    "sector": "Tech Sector",
+    "totalInvestment": 337820.0,
+    "totalPresentValue": 319697.3,
+    "sectorGainLoss": -18122.700000000004
+  },
+  {
+    "sector": "Consumer",
+    "totalInvestment": 263565.0,
+    "totalPresentValue": 277958.7,
+    "sectorGainLoss": 14393.699999999997
+  },
+  {
+    "sector": "Power",
+    "totalInvestment": 158860.0,
+    "totalPresentValue": 138974.0,
+    "sectorGainLoss": -19886.0
+  },
+  {
+    "sector": "Pipe Sector",
+    "totalInvestment": 198656.0,
+    "totalPresentValue": 235130.59999999998,
+    "sectorGainLoss": 36474.59999999999
+  },
+  {
+    "sector": "Others",
+    "totalInvestment": 255709.0,
+    "totalPresentValue": 233320.35000000003,
+    "sectorGainLoss": -22388.649999999994
+  }
+]

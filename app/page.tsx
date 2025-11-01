@@ -1,65 +1,180 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useEffect, useState } from 'react';
+
+type Holding = {
+  rowNo: number;
+  name: string;
+  purchasePrice: number | null;
+  quantity: number | null;
+  investment: number | null;
+  portfolioPct: number | null;
+  symbol: string | null;
+  cmp: number | null;
+  presentValue: number | null;
+  gainLoss: number | null;
+  gainLossPct: number | null;
+  pe: number | null;
+  latestEarnings: number | null;
+};
+
+type SectorSummary = {
+  sector: string;
+  totalInvestment: number | null;
+  totalPresentValue: number | null;
+  sectorGainLoss: number | null;
+};
+
+type PortfolioResponse = {
+  holdings: Holding[];
+  sectorSummaries: SectorSummary[];
+};
+
+export default function PortfolioPage() {
+  const [data, setData] = useState<PortfolioResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // very simple fetch
+    async function fetchPortfolio() {
+      try {
+        const res = await fetch('/portfolio');
+        if (!res.ok) {
+          throw new Error('Failed to fetch portfolio');
+        }
+        const json = (await res.json()) as PortfolioResponse;
+        setData(json);
+        setError(null);
+      } catch (err) {
+        setError((err as Error).message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchPortfolio();
+  }, []);
+
+  if (loading) {
+    return <p className="p-4">Loading portfolio...</p>;
+  }
+
+  if (error) {
+    return (
+      <p className="p-4 text-red-600">
+        Error: {error}
+      </p>
+    );
+  }
+
+  if (!data) {
+    return <p className="p-4">No data.</p>;
+  }
+
+  const { holdings, sectorSummaries } = data;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="p-4 space-y-8">
+      {/* Holdings table */}
+      <section>
+        <h1 className="text-lg font-bold mb-3">Holdings</h1>
+        <div className="overflow-x-auto border rounded">
+          <table className="min-w-full text-sm">
+            <thead className="bg-gray-100">
+              <tr>
+                <th className="px-3 py-2 text-left text-blue-950">Name</th>
+                <th className="px-3 py-2 text-left text-blue-950">Qty</th>
+                <th className="px-3 py-2 text-left text-blue-950">Buy</th>
+                <th className="px-3 py-2 text-left text-blue-950">CMP</th>
+                <th className="px-3 py-2 text-left text-blue-950">Value</th>
+                <th className="px-3 py-2 text-left text-blue-950">Gain/Loss</th>
+              </tr>
+            </thead>
+            <tbody>
+              {holdings.map((h) => (
+                <tr key={`${h.rowNo}-${h.name}`} className="border-t">
+                  <td className="px-3 py-2">{h.name}</td>
+                  <td className="px-3 py-2">{h.quantity ?? '---'}</td>
+                  <td className="px-3 py-2">
+                    {h.purchasePrice != null
+                      ? `${h.purchasePrice.toLocaleString()}`
+                      : '---'}
+                  </td>
+                  <td className="px-3 py-2">
+                    {h.cmp != null ? `${h.cmp.toLocaleString()}` : '---'}
+                  </td>
+                  <td className="px-3 py-2">
+                    {h.presentValue != null
+                      ? `${h.presentValue.toLocaleString()}`
+                      : '---'}
+                  </td>
+                  <td
+                    className="px-3 py-2 font-semibold"
+                    style={{
+                      color:
+                        h.gainLoss != null && h.gainLoss >= 0
+                          ? '#15803d'
+                          : '#dc2626',
+                    }}
+                  >
+                    {h.gainLoss != null
+                      ? `${h.gainLoss.toLocaleString()}`
+                      : '---'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Sectors table */}
+      <section>
+        <h2 className="text-lg font-bold mb-3">Sector Summary</h2>
+        <div className="overflow-x-auto border rounded">
+          <table className="min-w-full text-sm">
+            <thead className="bg-gray-100">
+              <tr>
+                <th className="px-3 py-2 text-left text-blue-950">Sector</th>
+                <th className="px-3 py-2 text-left text-blue-950">Investment</th>
+                <th className="px-3 py-2 text-left text-blue-950">Present Value</th>
+                <th className="px-3 py-2 text-left text-blue-950">Gain/Loss</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sectorSummaries.map((s) => (
+                <tr key={s.sector} className="border-t">
+                  <td className="px-3 py-2">{s.sector}</td>
+                  <td className="px-3 py-2">
+                    {s.totalInvestment != null
+                      ? `${s.totalInvestment.toLocaleString()}`
+                      : '---'}
+                  </td>
+                  <td className="px-3 py-2">
+                    {s.totalPresentValue != null
+                      ? `${s.totalPresentValue.toLocaleString()}`
+                      : '---'}
+                  </td>
+                  <td
+                    className="px-3 py-2 font-semibold"
+                    style={{
+                      color:
+                        s.sectorGainLoss != null && s.sectorGainLoss >= 0
+                          ? '#15803d'
+                          : '#dc2626',
+                    }}
+                  >
+                    {s.sectorGainLoss != null
+                      ? `${s.sectorGainLoss.toLocaleString()}`
+                      : '---'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
